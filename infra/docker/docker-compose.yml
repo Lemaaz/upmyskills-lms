@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  web-client:
+    build:
+      context: ../..
+      dockerfile: infra/docker/web-client.Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - api-server
+    environment:
+      - NODE_ENV=production
+      - VITE_API_URL=http://localhost:3000/api
+    networks:
+      - upmyskills-network
+
+  api-server:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api-server.Dockerfile
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongodb:27017/upmyskills
+      - JWT_SECRET=your-secret-key-here
+      - JWT_EXPIRES_IN=1d
+    depends_on:
+      - mongodb
+    networks:
+      - upmyskills-network
+
+  mongodb:
+    image: mongo:6.0
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=upmyskills
+    networks:
+      - upmyskills-network
+
+  mongo-express:
+    image: mongo-express:1.0
+    ports:
+      - "8081:8081"
+    environment:
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_MONGODB_PORT=27017
+    depends_on:
+      - mongodb
+    networks:
+      - upmyskills-network
+
+networks:
+  upmyskills-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

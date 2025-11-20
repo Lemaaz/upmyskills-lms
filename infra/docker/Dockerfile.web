@@ -1,0 +1,28 @@
+# Dockerfile.web — Vite + React
+FROM node:20-alpine
+
+# Dossier de travail
+WORKDIR /app
+
+# Copie des fichiers de dépendances
+COPY package.json pnpm-lock.yaml ./
+COPY apps/web-client/package.json ./apps/web-client/
+COPY packages/ui/package.json ./packages/ui/
+COPY packages/types/package.json ./packages/types/
+COPY packages/auth/package.json ./packages/auth/
+
+# Installation des dépendances
+RUN npm install -g pnpm@8.6.0 && \
+    pnpm install --frozen-lockfile
+
+# Copie du code source
+COPY . .
+
+# Build de l'application
+RUN pnpm --filter web-client build
+
+# Exposition du port Vite
+EXPOSE 5173
+
+# Commande par défaut
+CMD ["pnpm", "--filter", "web-client", "dev"]

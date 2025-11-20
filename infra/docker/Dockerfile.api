@@ -1,0 +1,24 @@
+# Dockerfile.api — Express API
+FROM node:20-alpine
+
+# Dossier de travail
+WORKDIR /app
+
+# Copie des fichiers de dépendances
+COPY package.json pnpm-lock.yaml ./
+COPY apps/api-server/package.json ./apps/api-server/
+COPY packages/types/package.json ./packages/types/
+COPY packages/auth/package.json ./packages/auth/
+
+# Installation des dépendances
+RUN npm install -g pnpm@8.6.0 && \
+    pnpm install --frozen-lockfile
+
+# Copie du code source
+COPY . .
+
+# Exposition du port de l'API
+EXPOSE 4000
+
+# Commande par défaut
+CMD ["pnpm", "--filter", "api-server", "dev"]
